@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scientific Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #1a1a1a;
+      margin: 0;
+    }
+    .calculator {
+      background: #222;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      width: 360px;
+    }
+    .display {
+      background: #000;
+      color: #0f0;
+      font-size: 24px;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      text-align: right;
+      overflow-x: auto;
+    }
+    .sci-keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .main-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #333;
+      color: #fff;
+      transition: 0.2s;
+    }
+    button:hover { background: #555; }
+    .op { background: #ff9500; }
+    .op:hover { background: #ffa733; }
+    .equal {
+      background: #0a84ff;
+      grid-column: span 2;
+    }
+    .equal:hover { background: #399dff; }
+    .sci {
+      background: #444;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+
+    <!-- Scientific Keys Outside -->
+    <div class="sci-keys" id="sci">
+      <button class="sci" data-val="Math.sin(">sin</button>
+      <button class="sci" data-val="Math.cos(">cos</button>
+      <button class="sci" data-val="Math.tan(">tan</button>
+      <button class="sci" data-val="Math.log10(">log</button>
+      <button class="sci" data-val="Math.sqrt(">√</button>
+      <button class="sci" data-val="Math.pow(">^</button>
+      <button class="sci" data-val="factorial(">x!</button>
+      <button class="sci" data-val="recip(">1/x</button>
+      <button class="sci" data-val="Math.sinh(">sinh</button>
+      <button class="sci" data-val="Math.cosh(">cosh</button>
+      <button class="sci" data-val="Math.tanh(">tanh</button>
+      <button class="sci" data-val="Math.asin(">asin</button>
+      <button class="sci" data-val="Math.acos(">acos</button>
+      <button class="sci" data-val="Math.atan(">atan</button>
+      <button class="sci" data-val="%">%</button>
+    </div>
+
+    <!-- Main Calculator Keys -->
+    <div class="main-keys" id="keys">
+      <button data-val="C">AC</button>
+      <button data-val="(">(</button>
+      <button data-val=")">)</button>
+      <button class="op" data-val="/">÷</button>
+
+      <button data-val="7">7</button>
+      <button data-val="8">8</button>
+      <button data-val="9">9</button>
+      <button class="op" data-val="*">×</button>
+
+      <button data-val="4">4</button>
+      <button data-val="5">5</button>
+      <button data-val="6">6</button>
+      <button class="op" data-val="-">−</button>
+
+      <button data-val="1">1</button>
+      <button data-val="2">2</button>
+      <button data-val="3">3</button>
+      <button class="op" data-val="+">+</button>
+
+      <button data-val="0">0</button>
+      <button data-val=".">.</button>
+      <button class="equal" data-val="=">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const keys = document.getElementById("keys");
+    const sci = document.getElementById("sci");
+    let input = "";
+
+    function factorial(n) {
+      n = Math.floor(n);
+      if (n < 0) throw new Error("Factorial of negative");
+      if (n === 0 || n === 1) return 1;
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+    function recip(x) {
+      if (x === 0) throw new Error("Divide by zero");
+      return 1 / x;
+    }
+
+    function safeEvaluate(expr) {
+      expr = expr.replace(/(\d+(\.\d+)?)%/g, "($1/100)");
+      try {
+        const fn = new Function("factorial", "recip", "Math", `return ${expr}`);
+        return fn(factorial, recip, Math);
+      } catch {
+        return "Error";
+      }
+    }
+
+    function handleClick(val) {
+      if (val === "C") {
+        input = "";
+        display.textContent = "0";
+      } else if (val === "=") {
+        try {
+          const result = safeEvaluate(input);
+          display.textContent = result;
+          input = result.toString();
+        } catch {
+          display.textContent = "Error";
+        }
+      } else {
+        input += val;
+        display.textContent = input;
+      }
+    }
+
+    keys.addEventListener("click", e => {
+      if (e.target.matches("button")) handleClick(e.target.dataset.val);
+    });
+    sci.addEventListener("click", e => {
+      if (e.target.matches("button")) handleClick(e.target.dataset.val);
+    });
+  </script>
+</body>
+</html>
